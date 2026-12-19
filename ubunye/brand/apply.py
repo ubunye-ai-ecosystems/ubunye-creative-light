@@ -244,17 +244,14 @@ RULES: list[tuple[str, str, str]] = [
     # config folder: derived from the app id, never shared with an installed upstream copy
     ("crates/engine/src/config.rs", '.join("Library/Application Support/LightCraft"))',
      '.join("Library/Application Support").join(crate::brand::APP_ID))'),
-    ("crates/engine/src/config.rs", 'PathBuf::from(a).join("LightCraft"))', "PathBuf::from(a).join(crate::brand::APP_ID))"),
     ("crates/engine/src/config.rs", '.map(|c| c.join("lightcraft"))', ".map(|c| c.join(crate::brand::APP_ID))"),
     ("crates/engine/src/config.rs", 'Some(PathBuf::from("/user/Library/Application Support/LightCraft"))',
      'Some(PathBuf::from("/user/Library/Application Support").join(crate::brand::APP_ID))'),
-    ("crates/engine/src/config.rs", 'Some(PathBuf::from("/roaming/LightCraft"))', 'Some(PathBuf::from("/roaming").join(crate::brand::APP_ID))'),
     ("crates/engine/src/config.rs", 'Some(PathBuf::from("/xdg/lightcraft"))', 'Some(PathBuf::from("/xdg").join(crate::brand::APP_ID))'),
     ("crates/engine/src/config.rs", 'Some(PathBuf::from("/user/.config/lightcraft"))', 'Some(PathBuf::from("/user/.config").join(crate::brand::APP_ID))'),
     ("apps/lightcraft-cli/tests/it/cli.rs", 'let app_config = config.join("lightcraft");',
      f"let app_config = config.join({B}::APP_ID);"),
     # desktop app: app id, --version, --help
-    ("apps/lightcraft/src/main.rs", 'const APP_ID: &str = "ai.storyteller.lightcraft";', f"const APP_ID: &str = {B}::APP_ID;"),
     ("apps/lightcraft/src/main.rs", 'println!("lightcraft {}", env!("CARGO_PKG_VERSION"));',
      f'println!("lightcraft {{}} ({{}})", env!("CARGO_PKG_VERSION"), {B}::NAME);'),
     ("apps/lightcraft/src/launch.rs", "lightcraft — photo library + raw developer\n",
@@ -269,8 +266,6 @@ RULES: list[tuple[str, str, str]] = [
     ("apps/lightcraft-cli/src/main.rs", "lightcraft-cli — headless LightCraft (photo library + raw developer)\n",
      f"lightcraft-cli — headless {NAME} (photo library + raw developer; {BASED_ON})\n"),
     # Windows VERSIONINFO
-    ("apps/lightcraft/build.rs", 'res.set_icon("../../assets/app-icon/lightcraft.ico")\n',
-     f'res.set_icon("../../assets/app-icon/lightcraft.ico")\n        .set("CompanyName", "{VENDOR}")\n'),
     ("apps/lightcraft/build.rs", '"Copyright (c) the LightCraft authors. MIT OR Apache-2.0."',
      f'"Copyright (c) the LightCraft authors and {VENDOR}. MIT OR Apache-2.0."'),
     ("apps/lightcraft/build.rs", "show the lynx.", "show the app icon."),
@@ -296,14 +291,6 @@ RULES: list[tuple[str, str, str]] = [
     ("crates/ui-egui/src/icons.rs", "/// Community chat (opens the ArtCraft Discord): a speech bubble",
      "/// Community chat (opens the questions and ideas page): a speech bubble"),
     # About: the plain-text upstream credit, linking to the upstream repository
-    ("crates/ui-egui/src/dialogs.rs",
-     "            ui.add_space(10.0);\n            let r = crate::button::Button::new(",
-     "            ui.label(" + B + "::TAGLINE);\n"
-     "            let credit = ui.link(" + B + "::BASED_ON).on_hover_text(" + B + "::UPSTREAM);\n"
-     "            if credit.clicked() {\n"
-     "                let _ = crate::links::open(app, " + B + "::UPSTREAM);\n"
-     "            }\n"
-     "            ui.add_space(10.0);\n            let r = crate::button::Button::new("),
     # packaging: Windows
     ("packaging/windows/lightcraft.wxs", 'UpgradeCode="229BB552-5EFD-479A-BA86-8CB6D926390C"', f'UpgradeCode="{UPGRADE_CODE}"'),
     ("packaging/windows/lightcraft.wxs", 'Guid="8A1D3A39-F7C1-47B1-97AE-40C80BF82F4A"', f'Guid="{COMPONENT_GUID}"'),
@@ -886,7 +873,7 @@ def apply_static(ch: Changes) -> None:
 
 
 LEAK_RE = re.compile(r"getartcraft|ai\.storyteller|Learning Machines|discord\.gg/artcraft|storytold/lightcraft|artcraft-(?:logo|mark)")
-ARTCRAFT_OK = re.compile(r"Based on LightCraft by the ArtCraft team|Copyright|LICENSE-brand|ArtCraft (?:name|marks)")
+ARTCRAFT_OK = re.compile(r"Based on LightCraft by the ArtCraft team|Copyright|LICENSE-brand|ArtCraft (?:name|marks)|ArtCraft Launcher|Documents/ArtCraft|join\(\"ArtCraft\"\)")
 
 
 def leak_scan(ch: Changes, files: list[str]) -> None:

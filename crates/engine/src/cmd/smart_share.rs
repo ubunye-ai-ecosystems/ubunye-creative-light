@@ -65,7 +65,7 @@ pub fn adopt_file(old: &Photo, path: &str, name: &str, info: &crate::media::Prob
     q.file_size = info.file_size;
     q.content_hash = info.content_hash.clone().or(q.content_hash);
     q.as_shot_wb = info.as_shot_wb;
-    q.embedded_lens = info.embedded_lens;
+    q.embedded_lens = info.embedded_lens.map(Box::new);
     q.preview_only = info.preview_only.clone();
     if q.captured.is_none() {
         q.captured = info.captured.clone();
