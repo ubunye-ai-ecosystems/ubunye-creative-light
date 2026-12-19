@@ -544,7 +544,7 @@ fn main() -> eframe::Result {
         control_port_from("LIGHTCRAFT_CONTROL_PORT", std::env::var("LIGHTCRAFT_CONTROL_PORT").ok().filter(|v| !v.is_empty()))
     };
     // The selected profile's arguments (Stable's are the same ones the process was started with).
-    let (files, control, library_dir, seed_demo, in_memory, skip_update_check) = match app_command(&args, nightly) {
+    let (files, control, library_dir, seed_demo, in_memory, _skip_update_check) = match app_command(&args, nightly) {
         Ok(AppCommand::Start(options)) => {
             (options.files, options.control, options.library, options.seed_demo, options.in_memory, options.skip_update_check)
         }

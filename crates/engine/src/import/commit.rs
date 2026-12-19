@@ -287,6 +287,39 @@ impl Session {
     }
 }
 
+/// Ubunye: queues each of `olds` for permanent deletion once (the trashed copies a re-import replaces).
+fn queue_purge<'a>(olds: impl Iterator<Item = &'a PhotoId>, purged: &mut std::collections::HashSet<PhotoId>, purge: &mut Vec<PhotoId>) {
+    for old in olds {
+        if purged.insert(*old) {
+            purge.push(*old);
+        }
+    }
+}
+
+/// Ubunye: the photo shown from a shared smart preview whose original is the file just imported
+/// (by content hash) is replaced by that file, its settings, history and ratings kept, and stops showing the
+/// decoded proxy. `out` is the batch's ops, the content hashes of the new photos and the report. True when it did.
+fn take_over_stand_in(
+    s: &mut Session,
+    stand_ins: &mut std::collections::HashMap<String, PhotoId>,
+    stored: &str,
+    info: &crate::media::ProbeInfo,
+    out: (&mut Vec<Op>, &mut std::collections::HashMap<String, PhotoId>, &mut ImportReport),
+) -> bool {
+    let (ops, new_hash, report) = out;
+    let Some(sid) = info.content_hash.as_ref().and_then(|h| stand_ins.remove(h)) else { return false };
+    let Some(old) = s.catalog.photo(sid) else { return false };
+    let name = Path::new(stored).file_name().map(|n| n.to_string_lossy().to_string()).unwrap_or_else(|| stored.to_string());
+    ops.push(crate::cmd::smart_share::replace_op(crate::cmd::smart_share::adopt_file(old, stored, &name, info)));
+    if let Some(h) = &info.content_hash {
+        new_hash.insert(h.clone(), sid);
+    }
+    report.imported.push(sid.0);
+    report.from_smart_preview.push(sid.0);
+    s.media.forget(sid);
+    true
+}
+
 /// The catalog half of an import: add the photos [`ImportJob::prepare`] readied (one undoable op;
 /// a Move's sources are removed once it is saved). On a failed commit a Move's placed files are
 /// taken back.
@@ -317,7 +350,6 @@ pub fn commit_prepared(s: &mut Session, opts: &ImportOptions, now: &str, prepare
     // Ubunye: photos shown from a shared smart preview, by their original's content hash: the
     // original, when it comes, takes the photo over (its settings, history and ratings kept)
     let mut stand_ins = crate::cmd::smart_share::stand_ins_by_hash(&s.catalog);
-    let mut took_over: Vec<PhotoId> = Vec::new();
     let mut restored = std::collections::HashSet::new();
     let mut existing_by_hash = None;
     let mut held_paths = None;
@@ -403,15 +435,19 @@ pub fn commit_prepared(s: &mut Session, opts: &ImportOptions, now: &str, prepare
                 let sidecar_auto = sidecar.as_ref().is_some_and(|sc| sc.selects_auto_alone());
                 let backed_up = note_backup(&mut report, &path, &stored, backup);
                 placed.extend(pl.map(|p| (p, backed_up)));
+                // Ubunye: the original of a photo shown from a shared smart preview takes that photo over
+                if take_over_stand_in(s, &mut stand_ins, &stored, &info, (&mut ops, &mut new_hash, &mut report)) {
+                    continue;
+                }
                 let id = s.catalog.alloc_photo_id();
                 if let Some(h) = &info.content_hash {
                     new_hash.insert(h.clone(), id);
                 }
-                for old in info.content_hash.as_ref().and_then(|h| trash_hash.get(h)).into_iter().chain(trash_path.get(&stored)) {
-                    if purged.insert(*old) {
-                        purge.push(*old);
-                    }
-                }
+                queue_purge(
+                    info.content_hash.as_ref().and_then(|h| trash_hash.get(h)).into_iter().chain(trash_path.get(&stored)),
+                    &mut purged,
+                    &mut purge,
+                );
                 // a copy is catalogued under its new name
                 let name = Path::new(&stored).file_name().map(|n| n.to_string_lossy().to_string()).unwrap_or_else(|| path.clone());
                 let mut p = Photo::new(id, Source::File { path: stored }, &name, &info.format, info.width, info.height, &now);

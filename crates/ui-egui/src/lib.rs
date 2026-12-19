@@ -6,6 +6,9 @@
 // Modified by Ubunye AI Ecosystems, 2026.
 #![forbid(unsafe_code)]
 #![deny(clippy::unwrap_used, clippy::expect_used, clippy::panic, clippy::unimplemented, clippy::todo, clippy::unreachable)]
+// Ubunye: upstream's tests end a closure's borrow with `drop(draw)`; clippy 1.97 (our pinned toolchain) flags that
+// as `drop_non_drop`, the newer clippy upstream builds with does not.
+#![cfg_attr(test, allow(clippy::drop_non_drop))]
 
 /// LightCraft as craft-update knows it, with its 128 px icon and accent colour: the update
 /// prompt shows both, and an AppImage's menu entry gets the icon.
