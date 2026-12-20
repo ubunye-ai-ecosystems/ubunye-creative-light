@@ -423,7 +423,9 @@ impl ImportJob {
                 }
             }
             // (a copy that was only browsed in Local isn't in the library)
+            // Ubunye: a photo shown from a shared smart preview is not a duplicate of its original
             if !p.local
+                && !crate::cmd::smart_share::is_stand_in(p)
                 && let Some(h) = &p.content_hash
             {
                 self.by_hash.insert(h.clone(), Some(p.id));

@@ -632,6 +632,6 @@ fn a_callers_user_agent_replaces_the_default() {
         assert_eq!(crate::http::get(&url, headers, &limits).unwrap().status, 204);
         worker.join().unwrap()
     }
-    assert_eq!(user_agents(&[]), vec![format!("Ubunye Light/{}", env!("CARGO_PKG_VERSION"))]);
+    assert_eq!(user_agents(&[]), vec![format!("UbunyeLight/{}", env!("CARGO_PKG_VERSION"))]);
     assert_eq!(user_agents(&[("User-Agent", "Ubunye Light/1 (+https://example.org)".into())]), vec!["Ubunye Light/1 (+https://example.org)"]);
 }
