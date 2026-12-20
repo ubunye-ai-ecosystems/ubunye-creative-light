@@ -63,6 +63,13 @@ fn key(key: Key) -> Vec<Event> {
     [true, false].map(|pressed| Event::Key { key, physical_key: Some(key), pressed, repeat: false, modifiers: Modifiers::NONE }).to_vec()
 }
 
+/// Ubunye: Help > Check for Updates opens the product page and starts no check, so these tests of the
+/// updater's result window (which no menu item reaches in this app) queue the check as upstream's `check` does.
+fn check(app: &mut LightcraftApp) -> Result<(), String> {
+    app.updates_rt.check_requested = true;
+    Ok(())
+}
+
 #[test]
 fn updates155_real_retry_then_local_success_and_dismissal() {
     let calls = Arc::new(AtomicUsize::new(0));

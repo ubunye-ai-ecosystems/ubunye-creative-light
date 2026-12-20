@@ -363,6 +363,8 @@ const LAYOUT: &[(&str, &[&str])] = &[
             "view.navigator",
             "---",
             "view.secondWindow",
+            // Ubunye: ThabangVision collaboration
+            "kopano.panel",
             "ui.dock.reset",
         ],
     ),

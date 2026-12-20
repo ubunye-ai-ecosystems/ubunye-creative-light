@@ -359,7 +359,13 @@ fn import_default_preset_grouped_entries_localize_stock_and_preserve_user_labels
     crate::i18n::set_language(crate::i18n::Locale::parse_tag("fr").unwrap());
     f.frame(vec![], 0);
     f.open();
-    assert!(f.painted.iter().any(|(text, _)| text == crate::i18n::tr("Ubunye Light Default")));
+    // Ubunye: our product name is longer than upstream's, so the French caption can be cut short with an ellipsis
+    let caption = crate::i18n::tr("Ubunye Light Default");
+    assert!(
+        f.painted.iter().any(|(text, _)| text == caption || (text.ends_with('…') && caption.starts_with(text.trim_end_matches('…')))),
+        "{:?}",
+        f.painted
+    );
     assert!(f.painted.iter().any(|(text, _)| text == crate::i18n::builtin_label("Color", true)));
     assert!(f.painted.iter().any(|(text, _)| text == "Custom & Group"));
     assert!(f.painted.iter().any(|(text, _)| text == "User & Amber"));

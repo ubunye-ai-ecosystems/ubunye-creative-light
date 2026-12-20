@@ -2501,7 +2501,7 @@
   "The lens database is not installed (about {size} MB).": "Databáze objektivů není nainstalována (asi {size} MB).",
   "Lens database": "Databáze objektivů",
   "Download Lens Database": "Stáhnout databázi objektivů",
-  "Offer the lens database download when Ubunye Light starts": "Nabídnout stažení databáze objektivů při spuštění LightCraftu",
+  "Offer the lens database download when Ubunye Light starts": "Nabídnout stažení databáze objektivů při spuštění Ubunye Lightu",
   "lensfun's open lens database (CC BY-SA 3.0) corrects distortion and vignetting for many lenses. It is only downloaded when you choose to.": "Otevřená databáze objektivů lensfun (CC BY-SA 3.0) opravuje zkreslení a vinětaci mnoha objektivů. Stáhne se jen, když to zvolíte.",
   "Import Thumbnail Size": "Velikost miniatur při importu",
   "Face recognition is on": "Rozpoznávání obličejů je zapnuto",

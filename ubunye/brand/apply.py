@@ -562,6 +562,9 @@ def load_overlay() -> dict[str, dict[str, str]]:
     return {lang: {fill(k): fill(v) for k, v in entries.items()} for lang, entries in raw.items() if not lang.startswith("_")}
 
 
+INFLECTED_RE = re.compile(r"LightCraft(?=[a-zäöåéèà]{1,6}(?![A-Za-z]))")
+
+
 def rebrand_catalog(rel: str, text: str, overlay: dict[str, dict[str, str]]) -> str:
     lang = Path(rel).name.removesuffix(".json").removesuffix("-formats")
     lines = text.split("\n")
@@ -578,6 +581,8 @@ def rebrand_catalog(rel: str, text: str, overlay: dict[str, dict[str, str]]) -> 
             key, value = new_key, new_value
         else:
             key, value = sub_product(key), sub_product(value, article=False)  # English keys only
+            # a translation that inflects the name (Finnish "LightCraftista"): the suffix stays, the name is ours
+            value = INFLECTED_RE.sub(NAME, value)
             key, value = SIBLING_RE.sub(PHOTO_NAME, key), SIBLING_RE.sub(PHOTO_NAME, value)
         enc = lambda s: json.dumps(s, ensure_ascii=False)
         lines[idx] = f"{m.group(1)}{enc(key)}{m.group(3)}{enc(value)}{m.group(5)}{m.group(6)}"
