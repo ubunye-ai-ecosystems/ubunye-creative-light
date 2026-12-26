@@ -20,8 +20,10 @@
     <MajorUpgrade AllowSameVersionUpgrades="yes" DowngradeErrorMessage="A newer version of Ubunye Light is already installed." />
     <MediaTemplate EmbedCab="yes" CompressionLevel="high" />
 
-    <Icon Id="LightcraftIcon.ico" SourceFile="$(var.IconPath)" />
-    <Property Id="ARPPRODUCTICON" Value="LightcraftIcon.ico" />
+    <!-- An .ico file, but the Id must end in .exe like the advertised shortcut's target: Windows
+         Installer caches the icon under this name (issue #6402; checked by check-icons.ps1). -->
+    <Icon Id="LightcraftIcon.exe" SourceFile="$(var.IconPath)" />
+    <Property Id="ARPPRODUCTICON" Value="LightcraftIcon.exe" />
     <Property Id="ARPURLINFOABOUT" Value="https://www.thabangvision.com/tools/light" />
     <Property Id="ARPURLUPDATEINFO" Value="https://downloads.thabangvision.com/light/stable/" />
     <Property Id="ARPHELPLINK" Value="https://github.com/ubunye-ai-ecosystems/ubunye-creative-light/issues" />
@@ -175,7 +177,7 @@
     <ComponentGroup Id="LightcraftFiles" Directory="INSTALLFOLDER">
       <Component Id="LightcraftApp" Guid="E866936A-E519-550B-824C-53D72B13AE33">
         <File Id="LightcraftExe" Source="$(var.BinDir)\lightcraft.exe" KeyPath="yes">
-          <Shortcut Id="StartMenuShortcut" Directory="ProgramMenuFolder" Name="Ubunye Light" Description="Ubunye Light photo library and raw developer" WorkingDirectory="INSTALLFOLDER" Advertise="yes" Icon="LightcraftIcon.ico" IconIndex="0" />
+          <Shortcut Id="StartMenuShortcut" Directory="ProgramMenuFolder" Name="Ubunye Light" Description="Ubunye Light photo library and raw developer" WorkingDirectory="INSTALLFOLDER" Advertise="yes" Icon="LightcraftIcon.exe" IconIndex="0" />
         </File>
 
         <RegistryValue Root="HKMU" Key="Software\Microsoft\Windows\CurrentVersion\App Paths\lightcraft.exe" Value="[#LightcraftExe]" Type="string" />
