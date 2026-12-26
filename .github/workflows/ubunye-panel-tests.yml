@@ -32,6 +32,13 @@ jobs:
       - name: Toolchain (rust-toolchain.toml)
         run: rustup show active-toolchain || rustup toolchain install
       - uses: Swatinem/rust-cache@v2
+      - name: Fonts (craft-fonts, the revision packaging/fonts.sh pins)
+        # upstream's font and symbol tests (i18n::tests) need the Noto and symbol faces craft-fonts embeds
+        shell: bash
+        run: |
+          git clone --quiet --no-checkout https://github.com/storytold/craft-fonts "$RUNNER_TEMP/craft-fonts"
+          git -C "$RUNNER_TEMP/craft-fonts" checkout --quiet --detach b076417b5880bd4154bd22f00695b1d28c6bea83
+          echo "CRAFT_FONTS_DIR=$RUNNER_TEMP/craft-fonts" >>"$GITHUB_ENV"
       - name: Panel and UI unit tests
         # tests_model_setup needs a build that can run denoise models (not on these runners)
         run: cargo test --locked -p lightcraft-ui-egui --lib -- --skip tests_model_setup
