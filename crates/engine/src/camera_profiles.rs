@@ -571,6 +571,9 @@ mod tests {
         let level = crate::media::SourceLevel::Preview;
         let saves = std::sync::Arc::new(AtomicUsize::new(0));
         let save_newer = move || {
+            // Ubunye: a save in the same clock tick as the last one has the same file time on a runner's coarse
+            // kernel clock (Ubuntu 22.04 CI) and is not seen as newer: leave a tick between saves
+            std::thread::sleep(std::time::Duration::from_millis(30));
             let mut newer = profile.clone();
             newer.samples += 1 + saves.fetch_add(1, SeqCst);
             save(&newer, &directory).map(|_| ()).map_err(|e| e.to_string())
