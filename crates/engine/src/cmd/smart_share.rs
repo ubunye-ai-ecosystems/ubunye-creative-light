@@ -438,7 +438,8 @@ mod tests {
         let img = lightcraft_scenes::demo_library()[0].render(64, 40);
         let bare = dir.join("bare.lcsp");
         // (a raw photo's proxy records that it holds the sensor image: upstream refuses one that does not say so)
-        std::fs::write(&bare, crate::smart::encode(&img, Some(&lightcraft_pipeline::SourceInfo { raw: true, ..Default::default() })).unwrap()).unwrap();
+        std::fs::write(&bare, crate::smart::encode(&img, Some(&lightcraft_pipeline::SourceInfo { raw: true, ..Default::default() })).unwrap())
+            .unwrap();
         let mut b = Session::new().with_fs();
         assert!(b.execute("library.addFromSmartPreview", &json!({"smartPreview": bare.to_string_lossy()})).is_err(), "no key");
         let r = b
