@@ -226,3 +226,6 @@ packaging/windows/test-install-folder.ps1
 README.md
 README.zh-hans.md
 README.zh-hant.md
+crates/ui-egui/src/menus/menubar.rs
+crates/ui-egui/src/dialogs/updates_external155_tests.rs
+crates/ui-egui/src/dialogs/settings/import_default_preset_flow_tests.rs

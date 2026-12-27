@@ -87,6 +87,33 @@ impl Format {
     pub fn is_raw(self) -> bool {
         matches!(self, Format::RawTiffLike | Format::RawOther)
     }
+
+    /// Whether the decoder for this format can return [`crate::Decoded::alpha`] when enabled
+    /// in this build (see [`Self::can_decode`]).
+    pub fn can_carry_alpha(self) -> bool {
+        matches!(
+            self,
+            Format::Png | Format::Tiff | Format::WebP | Format::Gif | Format::Bmp | Format::Jxl | Format::Heif | Format::Avif | Format::Psd
+        )
+    }
+
+    /// The image format a file name extension (without the dot, any case) stands for; `None` for
+    /// camera raws and anything else.
+    pub fn from_extension(ext: &str) -> Option<Format> {
+        Some(match ext.to_ascii_lowercase().as_str() {
+            "jpg" | "jpeg" | "jpe" => Format::Jpeg,
+            "png" => Format::Png,
+            "tif" | "tiff" => Format::Tiff,
+            "webp" => Format::WebP,
+            "avif" => Format::Avif,
+            "heic" | "heif" | "hif" => Format::Heif,
+            "jxl" => Format::Jxl,
+            "gif" => Format::Gif,
+            "bmp" => Format::Bmp,
+            "psd" | "psb" => Format::Psd,
+            _ => return None,
+        })
+    }
 }
 
 /// Detect the format from the first bytes of a file (a few KiB suffices; TIFF raw detection walks IFDs
@@ -95,7 +122,7 @@ pub fn sniff(b: &[u8]) -> Option<Format> {
     if b.len() < 4 {
         return None;
     }
-    if b.starts_with(b"8BPS") && b.len() >= 6 && matches!(u16::from_be_bytes([b[4], b[5]]), 1 | 2) {
+    if b.get(..6).and_then(craft_sniff::identify) == Some(craft_sniff::Kind::Psd) {
         return Some(Format::Psd);
     }
     if b.starts_with(b"FUJIFILMCCD-RAW") || b.starts_with(b"\0MRM") || b.starts_with(b"FOVb") {
@@ -453,6 +480,8 @@ mod tests {
         assert_eq!(sniff(b"8BPS\0"), None);
         assert_eq!(sniff(b"8BPS\0\x00"), None);
         assert_eq!(sniff(b"8BPS\0\x03"), None);
+        assert_eq!(sniff(b"8BPS\x01\x01"), None);
+        assert_eq!(sniff(b"8BPT\0\x01"), None);
         assert_eq!(sniff(b"8BPS\0\x01"), Some(Format::Psd));
         assert_eq!(sniff(b"8BPS\0\x02"), Some(Format::Psd));
 
