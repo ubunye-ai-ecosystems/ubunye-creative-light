@@ -437,7 +437,8 @@ mod tests {
         // a proxy without photo facts (as Build Smart Previews writes them)
         let img = lightcraft_scenes::demo_library()[0].render(64, 40);
         let bare = dir.join("bare.lcsp");
-        std::fs::write(&bare, crate::smart::encode(&img, None).unwrap()).unwrap();
+        // (a raw photo's proxy records that it holds the sensor image: upstream refuses one that does not say so)
+        std::fs::write(&bare, crate::smart::encode(&img, Some(&lightcraft_pipeline::SourceInfo { raw: true, ..Default::default() })).unwrap()).unwrap();
         let mut b = Session::new().with_fs();
         assert!(b.execute("library.addFromSmartPreview", &json!({"smartPreview": bare.to_string_lossy()})).is_err(), "no key");
         let r = b

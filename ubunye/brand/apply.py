@@ -407,6 +407,7 @@ RENAMES = {
 KEEP_LINE = [re.compile(p) for p in (
     r"software\s*:\s*Some\(", r"\.software\s*=", r"xmptk", r"\bmake\s*:\s*Some\(", r"UNIQUE_CAMERA_MODEL",
     r"t::SOFTWARE", r'creator\s*:\s*"LightCraft Demo"',
+    r"\.software\.as_deref\(\)",  # a DNG's Software tag read back: our files say "LightCraft DNG 2"
 )]
 
 RUST_ROOTS = ("apps/", "crates/")
