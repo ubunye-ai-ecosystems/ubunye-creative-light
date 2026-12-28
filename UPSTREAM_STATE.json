@@ -7,7 +7,7 @@
     "branch": "main",
     "license": "MIT OR Apache-2.0"
   },
-  "last_checked_at": "2026-12-27T10:24:50Z",
+  "last_checked_at": "2026-12-28T11:41:52Z",
   "last_integrated": {
     "sha": "b70ae1741e8236757377ca85eecaafb8788a82ab",
     "date": "2026-10-10T05:14:58-04:00",
@@ -19,7 +19,7 @@
     "merged_at": null
   },
   "pending": {
-    "sha": "fe6ee4a86d6ca494109a8dfd9af496bacaec4b73",
+    "sha": "b2923d7d97ffba61f8370255258a4a5af276c796",
     "integration_branch": "integration/upstream",
     "status": "conflicts"
   },
